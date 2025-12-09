@@ -1,11 +1,13 @@
 <?php
 
-use App\Livewire\Settings\Appearance;
-use App\Livewire\Settings\Password;
-use App\Livewire\Settings\Profile;
-use App\Livewire\Settings\TwoFactor;
-use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
+use App\Livewire\Settings\Profile;
+use App\Livewire\Settings\Password;
+use App\Livewire\Settings\TwoFactor;
+use Illuminate\Support\Facades\Auth;
+use App\Livewire\Settings\Appearance;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SyncController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -32,4 +34,12 @@ Route::middleware(['auth'])->group(function () {
             ),
         )
         ->name('two-factor.show');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/sync', [SyncController::class, 'index'])->name('sync.index');
+    Route::post('/sync/start', [SyncController::class, 'startSync'])->name('sync.start');
+    Route::get('/profile', function () {
+        return view('profile', ['user' => Auth::user()]);
+    })->name('profile');
 });
